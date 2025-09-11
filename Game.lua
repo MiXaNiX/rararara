@@ -1,84 +1,174 @@
--- Функция основного игрового процесса
-local function runGame()
-    local player = game.Players.LocalPlayer
-    local cashValue = player:WaitForChild("leaderstats"):WaitForChild("Cash")
-    local ReplicatedStorage = game:GetService("ReplicatedStorage")
-    local RF = ReplicatedStorage:WaitForChild("RemoteFunctions")
-    local PlaceUnit = RF:WaitForChild("PlaceUnit")
-    local UpgradeUnit = RF:WaitForChild("UpgradeUnit")
-    local PlaceDifficultyVote = RF:WaitForChild("PlaceDifficultyVote")
-    local RestartGame = RF:WaitForChild("RestartGame")
+local function runScript()
 
-    -- Ждём появления карты
-    local map = workspace:WaitForChild("Map")
-    local entities = map:WaitForChild("Entities")
+        local success, err = pcall(function()
+            -- Основной скрипт: ставим помидоры, апгрейд и т.д.
+            
 
-    -- Голосуем за лёгкую сложность
-    PlaceDifficultyVote:InvokeServer("dif_easy")
-    task.wait(6)
 
-    -- Позиции помидоров
-    local positions = {
-        Vector3.new(-331.149,61.680,-133.768),
-        Vector3.new(-327.413,61.680,-134.115),
-        -- ... добавь все остальные позиции
-    }
+                local ReplicatedStorage = game:GetService("ReplicatedStorage")
+                local RF = ReplicatedStorage:WaitForChild("RemoteFunctions")
 
-    local placedTomatoIds = {}
+                local PlaceDifficultyVote = RF:WaitForChild("PlaceDifficultyVote")
+                local PlaceUnit = RF:WaitForChild("PlaceUnit")
+                local UpgradeUnit = RF:WaitForChild("UpgradeUnit")
+                local RestartGame = RF:WaitForChild("RestartGame")
 
-    local function waitForCash(amount)
-        while cashValue.Value < amount do task.wait(0.1) end
-    end
+                local Players = game:GetService("Players")
+                local player = Players.LocalPlayer
+                local cashValue = player:WaitForChild("leaderstats"):WaitForChild("Cash")
 
-    local function upgradeToLevel(unitId, level)
-        for lvl = 2, level do
-            waitForCash({[2]=125,[3]=175,[4]=350,[5]=500}[lvl])
-            UpgradeUnit:InvokeServer(unitId)
+                -- Цены
+                local placeCost = 100
+                local upgradeCosts = {
+                    [2] = 125,
+                    [3] = 175,
+                    [4] = 350,
+                    [5] = 500,
+                }
+
+                -- Функция ожидания денег
+                local function waitForCash(amount)
+                    while tonumber(cashValue.Value) < amount do
+                        task.wait(0.1)
+                    end
+                end
+
+                -- Функция апгрейда до нужного уровня
+                local function upgradeToLevel(unitId, targetLevel)
+                    for level = 2, targetLevel do
+                        waitForCash(upgradeCosts[level])
+                        local id = workspace.Map.Entities.unit_tomato_plant:GetAttribute("ID")
+                        local args = {
+                            unitId
+                        }
+                        game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("UpgradeUnit"):InvokeServer(unpack(args))
+
+                        print("Upgraded unit ID "..unitId.." to level "..level)
+                    end
+                end
+
+                -- Получаем реальные unitId всех помидоров на карте
+                local function getTomatoUnitIds()
+                    local ids = {}
+                    for _, obj in ipairs(workspace.Map.Entities:GetChildren()) do
+                        if obj.Name == "unit_tomato_plant" and obj:GetAttribute("ID") then
+                            table.insert(ids, obj:GetAttribute("ID"))
+                        end
+                    end
+                    return ids
+                end
+
+                -- Голосуем за лёгкую сложность
+                PlaceDifficultyVote:InvokeServer("dif_easy")
+                task.wait(6) -- ждём 6 секунд
+
+                -- Позиции для постановки помидоров
+                local positions = {
+                    Vector3.new(-331.149, 61.680, -133.768),
+                    Vector3.new(-327.413, 61.680, -134.115),
+                    Vector3.new(-331.276, 61.680, -131.045),
+                    Vector3.new(-329.065, 61.680, -131.754),
+                    Vector3.new(-331.622, 61.680, -128.345),
+                    Vector3.new(-308.675, 61.680, -140.883),
+                    Vector3.new(-309.212, 61.680, -143.541),
+                    Vector3.new(-311.084, 61.680, -141.601),
+                    Vector3.new(-312.230, 61.680, -144.438),
+                    Vector3.new(-310.492, 61.680, -146.370),
+                    Vector3.new(-314.798, 61.680, -144.393),
+                    Vector3.new(-313.187, 61.680, -147.061),
+                    Vector3.new(-309.393, 61.680, -171.065),
+                    Vector3.new(-312.022, 61.680, -169.936),
+                    Vector3.new(-309.681, 61.680, -167.658),
+                    Vector3.new(-312.344, 61.680, -166.458),
+                    Vector3.new(-314.885, 61.680, -167.944),
+                }
+
+                local placedTomatoIds = {}
+
+                -- Ставим помидоры по 5 штук и апгрейдим их до 2 уровня
+                for i, pos in ipairs(positions) do
+                    waitForCash(placeCost)
+                    local args = {
+                        "unit_tomato_plant",
+                        {
+                            Valid = true,
+                            Rotation = 180,
+                            CF = CFrame.new(pos.X, pos.Y, pos.Z, -1,0,-8.742e-08, 0,1,0, 8.742e-08,0,-1),
+                            Position = pos
+                        }
+                    }
+                    PlaceUnit:InvokeServer(unpack(args))
+                    task.wait(0.1) -- даем серверу немного времени
+
+                    -- Получаем ID последнего поставленного помидора
+                    local ids = getTomatoUnitIds()
+                    for _, id in ipairs(ids) do
+                        if not table.find(placedTomatoIds, id) then
+                            table.insert(placedTomatoIds, id)
+                        end
+                    end
+
+                    -- Каждые 5 помидоров апгрейдим их до 2 уровня
+                    if i % 5 == 0 then
+                        for j = i-4, i do
+                            local id = placedTomatoIds[j]
+                            upgradeToLevel(id, 2)
+                        end
+                    end
+                end
+
+                -- Апгрейдим все помидоры до 5 уровня
+                for _, id in ipairs(placedTomatoIds) do
+                    upgradeToLevel(id, 5)
+                end
+            end)
+
+        if success then
+            local player = game.Players.LocalPlayer
+
+        -- Путь к кнопке
+        local againButton = player:WaitForChild("PlayerGui")
+            :WaitForChild("GameGui")
+            :WaitForChild("Screen")
+            :WaitForChild("Middle")
+            :WaitForChild("GameEnd")
+            :WaitForChild("Items")
+            :WaitForChild("Frame")
+            :WaitForChild("Actions")
+            :WaitForChild("Items")
+            :WaitForChild("Again")
+
+        -- Ждём, пока кнопка станет видимой
+        repeat
+            task.wait(0.1)
+        until againButton.Visible
+
+        -- Нажимаем на кнопку
+        game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("RestartGame"):InvokeServer()
+        print("Кнопка 'Again' нажата!")
+
+            print("Скрипт выполнен успешно!")
+            task.delay(2, runScript)
+        else
+
+            warn("Произошла критическая ошибка: "..err)
+            warn("Произошла критическая ошибка: "..err)
+            warn("Произошла критическая ошибка: "..err)
+            warn("Произошла критическая ошибка: "..err)
+            warn("Произошла критическая ошибка: "..err)
+            warn("Произошла критическая ошибка: "..err)
+
+            local TeleportService = game:GetService("TeleportService")
+            local PlaceId = 108533757090220
+
+            TeleportService:Teleport(PlaceId, game.Players.LocalPlayer)
+
+            task.delay(15, GeneralRunScript)
+
+            -- Здесь логика для else, если что-то пошло не так
+            -- или можно повторить попытку, выйти из функции и т.д.
         end
     end
 
-    local function getTomatoIds()
-        local ids = {}
-        for _, obj in ipairs(entities:GetChildren()) do
-            if obj.Name == "unit_tomato_plant" and obj:GetAttribute("ID") then
-                table.insert(ids, obj:GetAttribute("ID"))
-            end
-        end
-        return ids
-    end
-
-    -- Ставим помидоры и апгрейдим
-    for i, pos in ipairs(positions) do
-        waitForCash(100)
-        PlaceUnit:InvokeServer("unit_tomato_plant",{Valid=true,Position=pos})
-        local ids = getTomatoIds()
-        for _, id in ipairs(ids) do
-            if not table.find(placedTomatoIds,id) then table.insert(placedTomatoIds,id) end
-        end
-        if i % 5 == 0 then
-            for j=i-4,i do upgradeToLevel(placedTomatoIds[j],2) end
-        end
-    end
-
-    for _, id in ipairs(placedTomatoIds) do
-        upgradeToLevel(id,5)
-    end
-
-    -- Ждём кнопку Again
-    local againButton = player:WaitForChild("PlayerGui")
-        :WaitForChild("GameGui")
-        :WaitForChild("Screen")
-        :WaitForChild("Middle")
-        :WaitForChild("GameEnd")
-        :WaitForChild("Items")
-        :WaitForChild("Frame")
-        :WaitForChild("Actions")
-        :WaitForChild("Items")
-        :WaitForChild("Again")
-
-    repeat task.wait(0.1) until againButton.Visible
-    RestartGame:InvokeServer()
-    task.delay(2, runGame)
-end
-
-runGame()
+    -- запуск
+    runScript()
