@@ -84,10 +84,20 @@ local function runScript()
                 }
 
                 local placedTomatoIds = {}
-
+                local args = {
+                    [1] = 2
+                }
+                
+                game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("ChangeTickSpeed"):InvokeServer(unpack(args))
                 -- Ставим помидоры по 5 штук и апгрейдим их до 2 уровня
                 for i, pos in ipairs(positions) do
                     waitForCash(placeCost)
+                local args = {
+                    [1] = "y"
+                }
+                
+                game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("SkipWave"):InvokeServer(unpack(args))
+
                     local args = {
                         "unit_tomato_plant",
                         {
