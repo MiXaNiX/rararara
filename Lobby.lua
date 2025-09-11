@@ -30,6 +30,7 @@ else
 end
 
 -- Ждём кнопку Accept
+local player = game.Players.LocalPlayer
 local accept = player:WaitForChild("PlayerGui")
     :WaitForChild("GameGui")
     :WaitForChild("Screen")
@@ -41,16 +42,29 @@ local accept = player:WaitForChild("PlayerGui")
     :WaitForChild("Items")
     :WaitForChild("Accept")
 
--- Если кнопка уже есть
-if accept:FindFirstChild("GamepadButton") then
-    print("GamepadButton уже есть!")
-else
-    accept.ChildAdded:Connect(function(child)
+local function waitForGamepadButton()
+    local button = accept:FindFirstChild("GamepadButton")
+    if button then
+        return button
+    end
+
+    local event = Instance.new("BindableEvent")
+    local connection
+    connection = accept.ChildAdded:Connect(function(child)
         if child.Name == "GamepadButton" then
-            print("GamepadButton появился!")
-            local args = {"map_farm"}
-            game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions")
-                :WaitForChild("LobbySetMap_6"):InvokeServer(unpack(args))
+            event:Fire(child)
+            connection:Disconnect()
         end
     end)
+
+    return event.Event:Wait()
 end
+
+-- Ждём кнопку
+local gamepadButton = waitForGamepadButton()
+
+-- Делаем выбор карты
+task.wait(0.8)
+
+local args = {"map_farm"}
+game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("LobbySetMap_6"):InvokeServer(unpack(args))
