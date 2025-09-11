@@ -1,10 +1,15 @@
--- Ждём игрока и его персонажа
 local player = game.Players.LocalPlayer
 local char = player.Character or player.CharacterAdded:Wait()
 local hrp = char:WaitForChild("HumanoidRootPart")
 
--- Телепортируемся на стартовую позицию в лобби
-hrp.CFrame = CFrame.new(85.05, 63.51, 778.09)
+-- Берём сам блок, где сидит TouchInterest
+local cage = workspace.Map.LobbiesFarm:GetChildren()[2].Cage
+local touchPart = cage:GetChildren()[3] -- та самая часть с TouchInterest
+
+-- Телепортируем игрока прямо на поверхность блока
+local pos = touchPart.Position + Vector3.new(0, 3, 0) -- чуть выше, чтобы упасть и "дотронуться"
+hrp.CFrame = CFrame.new(pos)
+
 
 -- Ждём кнопку Accept
 local accept = player:WaitForChild("PlayerGui")
