@@ -1,15 +1,33 @@
-local player = game.Players.LocalPlayer
-local char = player.Character or player.CharacterAdded:Wait()
-local hrp = char:WaitForChild("HumanoidRootPart")
+local lobbies = workspace.Map.LobbiesFarm:GetChildren()
+local targetLobby
 
--- Берём сам блок, где сидит TouchInterest
-local cage = workspace.Map.LobbiesFarm:GetChildren()[2].Cage
-local touchPart = cage:GetChildren()[3] -- та самая часть с TouchInterest
+for _, lobby in ipairs(lobbies) do
+    if lobby:GetAttribute("DefaultMaxPlayers") == 1 then
+        targetLobby = lobby
+        break
+    end
+end
 
--- Телепортируем игрока прямо на поверхность блока
-local pos = touchPart.Position + Vector3.new(0, 3, 0) -- чуть выше, чтобы упасть и "дотронуться"
-hrp.CFrame = CFrame.new(pos)
-
+if targetLobby then
+    print("Найден нужный лобби:", targetLobby.Name)
+    
+    -- Для примера телепортация к первому блоку Cage
+    local cage = targetLobby:FindFirstChild("Cage")
+    if cage then
+        local firstPart = cage:GetChildren()[1] -- можно выбрать нужный индекс
+        if firstPart then
+            local player = game.Players.LocalPlayer
+            local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart") 
+                        or player.CharacterAdded:Wait():WaitForChild("HumanoidRootPart")
+            
+            -- телепортируем игрока к блоку
+            hrp.CFrame = firstPart.CFrame + Vector3.new(0, 5, 0) -- чуть выше блока
+            print("Игрок телепортирован к блоку")
+        end
+    end
+else
+    warn("Нужный лобби не найден!")
+end
 
 -- Ждём кнопку Accept
 local accept = player:WaitForChild("PlayerGui")
