@@ -81,12 +81,13 @@ local function runScript()
         end
 
         -- 🟢 Апгрейд
-        local function upgradeToLevel(unitId, targetLevel)
-            for level = 2, targetLevel do
-                waitForCash(upgradeCosts[level])
-                local args = { unitId }
-                UpgradeUnit:InvokeServer(unpack(args))
-                print("Upgraded unit ID " .. unitId .. " to level " .. level)
+        local function waitForCash(amount)
+            while true do
+                local cash = tonumber(cashValue.Value) or 0
+                if cash >= amount then
+                    break
+                end
+                task.wait(0.1)
             end
         end
 
@@ -165,7 +166,10 @@ local function runScript()
         print("Кнопка 'Again' нажата!")
 
         print("Скрипт выполнен успешно!")
-        task.delay(2, runScript)
+        task.delay(2, function()
+        runScript()
+        end)
+
     else
         warn("Произошла критическая ошибка: " .. err)
 
