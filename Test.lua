@@ -120,9 +120,10 @@ local function runScript()
                                                                     }
                                                                     
                                                                     game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("SkipWave"):InvokeServer(unpack(args))
-                    upgradeToLevel(id, 5) -- качаем сразу до 5
+                    upgradeToLevel(id, 4) -- качаем сразу до 5
                 end
             end
+            upgradeToLevel(id, 5)
         end
     end)
 
