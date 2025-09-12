@@ -186,10 +186,6 @@ local function runScript()
     else
         warn("Произошла критическая ошибка: " .. err)
 
-        local TeleportService = game:GetService("TeleportService")
-        local PlaceId = 108533757090220
-        TeleportService:Teleport(PlaceId, game.Players.LocalPlayer)
-
         task.delay(15, runScript)
     end
 end
