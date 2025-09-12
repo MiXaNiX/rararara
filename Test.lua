@@ -186,7 +186,6 @@ local function runScript()
     else
         warn("Произошла критическая ошибка: " .. err)
 
-        task.delay(15, runScript)
     end
 end
 
