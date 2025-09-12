@@ -79,17 +79,20 @@ local function runScript()
                 task.wait(0.1)
             end
         end
+        -- Функция апгрейда до нужного уровня
+                local function upgradeToLevel(unitId, targetLevel)
+                    for level = 2, targetLevel do
+                        waitForCash(upgradeCosts[level])
+                        local id = workspace.Map.Entities.unit_tomato_plant:GetAttribute("ID")
+                        local args = {
+                            unitId
+                        }
+                        game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("UpgradeUnit"):InvokeServer(unpack(args))
 
-        -- 🟢 Апгрейд
-        local function waitForCash(amount)
-            while true do
-                local cash = tonumber(cashValue.Value) or 0
-                if cash >= amount then
-                    break
+                        print("Upgraded unit ID "..unitId.." to level "..level)
+                    end
                 end
-                task.wait(0.1)
-            end
-        end
+
 
         -- 🟢 Получение ID юнитов
         local function getPotUnitIds()
@@ -115,6 +118,11 @@ local function runScript()
         }
 
         local placedPotIds = {}
+        local args = {
+                    [1] = 2
+                }
+                
+                game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("ChangeTickSpeed"):InvokeServer(unpack(args))
 
         -- 🟢 Основной цикл: ставим и качаем сразу до 5 уровня
         for _, pos in ipairs(positions) do
@@ -137,6 +145,11 @@ local function runScript()
             for _, id in ipairs(ids) do
                 if not table.find(placedPotIds, id) then
                     table.insert(placedPotIds, id)
+                                                                        local args = {
+                                                                        [1] = "y"
+                                                                    }
+                                                                    
+                                                                    game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("SkipWave"):InvokeServer(unpack(args))
                     upgradeToLevel(id, 5) -- качаем сразу до 5
                 end
             end
