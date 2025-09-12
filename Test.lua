@@ -44,9 +44,9 @@ local function runScript()
 
         -- 🟢 Ожидание денег
         local function waitForCash(amount)
-            while cashValue.Value == nil or tonumber(cashValue.Value) < amount do
-                task.wait(1)
-            end
+                    while tonumber(cashValue.Value) < amount do
+                        task.wait(0.1)
+                    end
         end
         -- Функция апгрейда до нужного уровня
                 local function upgradeToLevel(unitId, targetLevel)
