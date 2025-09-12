@@ -44,7 +44,7 @@ local function runScript()
 
         -- 🟢 Ожидание денег
         local function waitForCash(amount)
-            while tonumber(cashValue.Value) < amount do
+            while cashValue.Value == nil or tonumber(cashValue.Value) < amount do
                 task.wait(0.1)
             end
         end
@@ -52,14 +52,14 @@ local function runScript()
                 local function upgradeToLevel(unitId, targetLevel)
                     for level = 2, targetLevel do
                         local cost = upgradeCosts[level]
-
                         if not cost then
                             warn("⚠️ Нет цены для уровня " .. tostring(level) .. " — пропускаем апгрейд.")
-                        else
+                        elseif cashValue.Value then
                             waitForCash(cost)
-                            local args = { unitId }
-                            game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("UpgradeUnit"):InvokeServer(unpack(args))
+                            UpgradeUnit:InvokeServer(unitId)
                             print("✅ Апгрейд юнита ID " .. unitId .. " до уровня " .. level)
+                        else
+                            warn("⚠️ Cash еще не загружен, пропускаем уровень " .. level)
                         end
                     end
                 end
