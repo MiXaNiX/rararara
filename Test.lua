@@ -38,13 +38,21 @@ local function runScript()
         local upgradeCosts = {
             [2] = 400,
             [3] = 500,
-            [4] = 700,        }
+            [4] = 700,
+            [5] = 1500,      }
 
         -- 🟢 Ожидание денег
+        local function parseCash(value)
+            if typeof(value) == "string" then
+                value = value:gsub(",", "") -- убираем запятые
+            end
+            return tonumber(value)
+        end
+
         local function waitForCash(amount)
-                    while tonumber(cashValue.Value) < amount do
-                        task.wait(0.1)
-                    end
+            while cashValue.Value == nil or parseCash(cashValue.Value) < amount do
+                task.wait(1)
+            end
         end
         -- Функция апгрейда до нужного уровня
                 local function upgradeToLevel(unitId, targetLevel)
@@ -80,9 +88,10 @@ local function runScript()
 
         -- 🟢 Позиции
         local positions = {
-            Vector3.new(-335.38665771484375, 61.68030548095703, -122.65438842773438),
-            Vector3.new(-334.7037048339844, 61.68030548095703, -205.344970703125),
-            Vector3.new(-335.3570251464844, 61.68030548095703, -120.77676391601562),
+            Vector3.new(-74.21542358398438, -30.6875, 131.3242645263672),
+            Vector3.new(-72.52058410644531, -30.6875, 132.10714721679688),
+            Vector3.new(-73.22506713867188, -30.6875, 125.08921813964844),
+            Vector3.new(-79.83851623535156, -30.6875, 131.71580505371094),
         }
 
         local placedPotIds = {}
@@ -118,7 +127,7 @@ local function runScript()
                                                                     }
                                                                     
                                                                     game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("SkipWave"):InvokeServer(unpack(args))
-                    upgradeToLevel(id, 4) -- качаем сразу до 5
+                    upgradeToLevel(id, 5) -- качаем сразу до 5
                 end
             end
         end
@@ -153,6 +162,10 @@ local function runScript()
 
     else
         warn("Произошла критическая ошибка: " .. err)
+
+        local TeleportService = game:GetService("TeleportService")
+        local PlaceId = 108533757090220
+        TeleportService:Teleport(PlaceId, game.Players.LocalPlayer)
 
     end
 end
