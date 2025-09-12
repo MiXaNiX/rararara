@@ -83,7 +83,7 @@ local function runScript()
                 local function upgradeToLevel(unitId, targetLevel)
                     for level = 2, targetLevel do
                         waitForCash(upgradeCosts[level])
-                        local id = workspace.Map.Entities.unit_tomato_plant:GetAttribute("ID")
+                        local id = workspace.Map.Entities.unit_potato:GetAttribute("ID")
                         local args = {
                             unitId
                         }
