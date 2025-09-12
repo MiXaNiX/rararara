@@ -34,13 +34,13 @@ local function runScript()
         local player = Players.LocalPlayer
         local cashValue = player:WaitForChild("leaderstats"):WaitForChild("Cash")
 
-        local placeCost = 300
-        local upgradeCosts = {
-            [2] = 400,
-            [3] = 500,
-            [4] = 700,
-            [5] = 1500,      }
-
+         local placeCost = 100
+                local upgradeCosts = {
+                    [2] = 125,
+                    [3] = 175,
+                    [4] = 350,
+                    [5] = 500,
+                }
         -- 🟢 Ожидание денег
         local function parseCash(value)
             if typeof(value) == "string" then
@@ -58,7 +58,7 @@ local function runScript()
                 local function upgradeToLevel(unitId, targetLevel)
                     for level = 2, targetLevel do
                         waitForCash(upgradeCosts[level])
-                        local id = workspace.Map.Entities.unit_potato:GetAttribute("ID")
+                        local id = workspace.Map.Entities.unit_tomato_plant:GetAttribute("ID")
                         local args = {
                             unitId
                         }
@@ -74,7 +74,7 @@ local function runScript()
         local function getPotUnitIds()
             local ids = {}
             for _, obj in ipairs(workspace.Map.Entities:GetChildren()) do
-                if obj.Name == "unit_potato" and obj:GetAttribute("ID") then
+                if obj.Name == "unit_tomato_plant" and obj:GetAttribute("ID") then
                     table.insert(ids, obj:GetAttribute("ID"))
                 end
             end
@@ -106,7 +106,7 @@ local function runScript()
             waitForCash(placeCost)
 
             local args = {
-                "unit_potato",
+                "unit_tomato_plant",
                 {
                     Valid = true,
                     Rotation = 180,
