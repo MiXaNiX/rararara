@@ -51,16 +51,19 @@ local function runScript()
         -- Функция апгрейда до нужного уровня
                 local function upgradeToLevel(unitId, targetLevel)
                     for level = 2, targetLevel do
-                        waitForCash(upgradeCosts[level])
-                        local id = workspace.Map.Entities.unit_potato:GetAttribute("ID")
-                        local args = {
-                            unitId
-                        }
-                        game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("UpgradeUnit"):InvokeServer(unpack(args))
+                        local cost = upgradeCosts[level]
 
-                        print("Upgraded unit ID "..unitId.." to level "..level)
+                        if not cost then
+                            warn("⚠️ Нет цены для уровня " .. tostring(level) .. " — пропускаем апгрейд.")
+                        else
+                            waitForCash(cost)
+                            local args = { unitId }
+                            game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunctions"):WaitForChild("UpgradeUnit"):InvokeServer(unpack(args))
+                            print("✅ Апгрейд юнита ID " .. unitId .. " до уровня " .. level)
+                        end
                     end
                 end
+
 
 
         -- 🟢 Получение ID юнитов
