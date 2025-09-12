@@ -34,13 +34,13 @@ local function runScript()
         local player = Players.LocalPlayer
         local cashValue = player:WaitForChild("leaderstats"):WaitForChild("Cash")
 
-        local placeCost = 300
-        local upgradeCosts = {
-            [2] = 400,
-            [3] = 500,
-            [4] = 700,
-            [5] = 1500,      }
-
+        local placeCost = 100
+                local upgradeCosts = {
+                    [2] = 125,
+                    [3] = 175,
+                    [4] = 350,
+                    [5] = 500,
+                }
         -- 🟢 Ожидание денег
         local function parseCash(value)
             if typeof(value) == "string" then
