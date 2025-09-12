@@ -38,9 +38,7 @@ local function runScript()
         local upgradeCosts = {
             [2] = 400,
             [3] = 500,
-            [4] = 700,
-            [5] = 1500,
-        }
+            [4] = 700,        }
 
         -- 🟢 Ожидание денег
         local function waitForCash(amount)
@@ -123,7 +121,6 @@ local function runScript()
                     upgradeToLevel(id, 4) -- качаем сразу до 5
                 end
             end
-            upgradeToLevel(id, 5)
         end
     end)
 
