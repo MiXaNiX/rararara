@@ -34,7 +34,7 @@ local function runScript()
         local player = Players.LocalPlayer
         local cashValue = player:WaitForChild("leaderstats"):WaitForChild("Cash")
 
-         local placeCost = 100
+        local placeCost = 100
                 local upgradeCosts = {
                     [2] = 125,
                     [3] = 175,
